@@ -6,3 +6,4 @@ opencv-python-headless>=4.10
 pillow==12.3.0
 google-auth[requests]>=2.0
 requests>=2.32
+onnxruntime==1.32.0
