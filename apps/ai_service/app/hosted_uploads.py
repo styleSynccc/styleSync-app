@@ -10,7 +10,7 @@ from . import imaging
 from .config import HIJAB_STYLES, WARDROBE_CATEGORIES
 from .errors import InvalidCategoryError, InvalidStyleError, NoGarmentError
 from .pipeline import TwinResult
-from .hosted_garment_parser import garment_mask
+from .hosted_garment_parser import garment_mask, person_mask
 from .wardrobe import WardrobeResult
 
 
@@ -35,7 +35,7 @@ def _remove_closet_background(image, settings):
     return imaging.composite_on_white(np.dstack((image, alpha)))
 
 
-def _prepare(raw, settings, min_short, min_long, *, category=None):
+def _prepare(raw, settings, min_short, min_long, *, category=None, cut_out_person=False):
     imaging.validate_bytes(raw, settings.max_upload_bytes)
     image = imaging.load_and_fix_orientation(raw, settings.max_pixels, settings.max_decode_side)
     imaging.validate_resolution(image, min_short, min_long)
@@ -57,6 +57,8 @@ def _prepare(raw, settings, min_short, min_long, *, category=None):
             image = imaging.composite_on_white(np.dstack((garment, alpha)))
             extracted = True
     image = imaging.resize_and_pad(image, settings.target_width, settings.target_height)
+    if cut_out_person:
+        image = imaging.composite_on_white(np.dstack((image, person_mask(image))))
     return imaging.encode_jpeg(image), {
         "status": "ready",
         "imageWidth": settings.target_width,
@@ -67,7 +69,9 @@ def _prepare(raw, settings, min_short, min_long, *, category=None):
 
 
 def create_hosted_twin(raw, uid, *, store, settings):
-    jpg, metadata = _prepare(raw, settings, settings.min_short_side, settings.min_long_side)
+    jpg, metadata = _prepare(
+        raw, settings, settings.min_short_side, settings.min_long_side, cut_out_person=True,
+    )
     twin_id = uuid.uuid4().hex
     metadata.update(twinId=twin_id, uid=uid, hijabAnalyzer="none")
     artifacts = store.save(

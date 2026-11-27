@@ -6,7 +6,7 @@ from threading import Lock
 import cv2
 import numpy as np
 
-from .errors import GarmentExtractionError, NoGarmentError
+from .errors import GarmentExtractionError, NoBodyError, NoGarmentError
 
 _CLASSES = {
     "Tops": (4,), "Pants": (6,), "Skirts": (5,), "Shoes": (9, 10),
@@ -17,7 +17,7 @@ _lock = Lock()
 _session = None
 
 
-def garment_mask(image, category, minimum_ratio):
+def _parse(image):
     global _session
     with _lock:
         try:
@@ -40,7 +40,23 @@ def garment_mask(image, category, minimum_ratio):
             logits = _session.run(None, {_session.get_inputs()[0].name: tensor})[0][0]
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             raise GarmentExtractionError("Clothing extraction is temporarily unavailable.") from exc
-    labels = np.argmax(logits, axis=0)
+    return np.argmax(logits, axis=0)
+
+
+def _resize_mask(mask, image):
+    height, width = image.shape[:2]
+    return cv2.resize(mask.astype(np.uint8) * 255, (width, height), interpolation=cv2.INTER_LINEAR)
+
+
+def person_mask(image):
+    labels = _parse(image)
+    if np.isin(labels, _BODY).mean() < 0.005:
+        raise NoBodyError("Use a clear full-body photo of one person.")
+    return _resize_mask(labels != 0, image)
+
+
+def garment_mask(image, category, minimum_ratio):
+    labels = _parse(image)
     mask = np.isin(labels, _CLASSES[category])
     if mask.mean() >= minimum_ratio:
         height, width = image.shape[:2]
