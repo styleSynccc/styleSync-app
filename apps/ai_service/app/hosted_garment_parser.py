@@ -6,7 +6,7 @@ from threading import Lock
 import cv2
 import numpy as np
 
-from .errors import GarmentExtractionError, NoBodyError, NoGarmentError
+from .errors import GarmentExtractionError, NoGarmentError
 
 _CLASSES = {
     "Tops": (4,), "Pants": (6,), "Skirts": (5,), "Shoes": (9, 10),
@@ -67,13 +67,6 @@ def _resize_mask(mask, image):
     refined[coarse == 0] = 0
     refined[coarse == 1] = 1
     return np.rint(np.clip(refined, 0, 1) * 255).astype(np.uint8)
-
-
-def person_mask(image):
-    labels = _parse(image)
-    if np.isin(labels, _BODY).mean() < 0.005:
-        raise NoBodyError("Use a clear full-body photo of one person.")
-    return _resize_mask(labels != 0, image)
 
 
 def garment_mask(image, category, minimum_ratio):

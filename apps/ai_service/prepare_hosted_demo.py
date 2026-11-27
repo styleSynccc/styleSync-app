@@ -1,4 +1,4 @@
-"""Download the CPU garment parser during the Render build."""
+"""Download the CPU image models during the Render build."""
 
 from pathlib import Path
 from urllib.request import urlretrieve
@@ -8,9 +8,14 @@ MODEL_URL = (
     "onnx/model_quantized.onnx"
 )
 
-if __name__ == "__main__":
-    model = Path(__file__).resolve().parent / "models" / "closet-parser.onnx"
+def download(filename, url):
+    model = Path(__file__).resolve().parent / "models" / filename
     model.parent.mkdir(exist_ok=True)
     temporary = model.with_suffix(".part")
-    urlretrieve(MODEL_URL, temporary)
+    urlretrieve(url, temporary)
     temporary.replace(model)
+
+
+if __name__ == "__main__":
+    download("closet-parser.onnx", MODEL_URL)
+    download("u2netp.onnx", "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx")

@@ -10,7 +10,8 @@ from . import imaging
 from .config import HIJAB_STYLES, WARDROBE_CATEGORIES
 from .errors import InvalidCategoryError, InvalidStyleError, NoGarmentError
 from .pipeline import TwinResult
-from .hosted_garment_parser import garment_mask, person_mask
+from .hosted_garment_parser import garment_mask
+from .hosted_twin_cutout import person_mask
 from .wardrobe import WardrobeResult
 
 
