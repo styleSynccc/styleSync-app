@@ -18,4 +18,7 @@ def download(filename, url):
 
 if __name__ == "__main__":
     download("closet-parser.onnx", MODEL_URL)
-    download("u2netp.onnx", "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx")
+    download(
+        "isnet-general-use.onnx",
+        "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx",
+    )
