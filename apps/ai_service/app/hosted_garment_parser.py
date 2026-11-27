@@ -53,7 +53,20 @@ def _parse(image):
 
 def _resize_mask(mask, image):
     height, width = image.shape[:2]
-    return cv2.resize(mask.astype(np.uint8) * 255, (width, height), interpolation=cv2.INTER_LINEAR)
+    coarse = cv2.resize(mask.astype(np.float32), (width, height), interpolation=cv2.INTER_LINEAR)
+    guide = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+    # Refine the mask boundary using edges in the original image.
+    window = (15, 15)
+    mean_guide = cv2.blur(guide, window)
+    mean_mask = cv2.blur(coarse, window)
+    variance = cv2.blur(guide * guide, window) - mean_guide * mean_guide
+    covariance = cv2.blur(guide * coarse, window) - mean_guide * mean_mask
+    slope = covariance / (np.maximum(variance, 0) + 0.004)
+    intercept = mean_mask - slope * mean_guide
+    refined = cv2.blur(slope, window) * guide + cv2.blur(intercept, window)
+    refined[coarse == 0] = 0
+    refined[coarse == 1] = 1
+    return np.rint(np.clip(refined, 0, 1) * 255).astype(np.uint8)
 
 
 def person_mask(image):
@@ -67,8 +80,7 @@ def garment_mask(image, category, minimum_ratio):
     labels = _parse(image)
     mask = np.isin(labels, _CLASSES[category])
     if mask.mean() >= minimum_ratio:
-        height, width = image.shape[:2]
-        return cv2.resize(mask.astype(np.uint8) * 255, (width, height), interpolation=cv2.INTER_NEAREST)
+        return _resize_mask(mask, image)
     if np.isin(labels, _BODY).mean() >= 0.005:
         raise NoGarmentError(
             f"Could not isolate {category.lower()}. Use a clearer photo or photograph the item by itself."
