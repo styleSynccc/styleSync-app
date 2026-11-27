@@ -17,6 +17,7 @@ class FashnApiTryOnEngine:
     name = "fashn-tryon-max"
     resolution = MAX_TRYON_RESOLUTION
     preserves_output_resolution = True
+    requires_clothing_mask = False
 
     def __init__(
         self,

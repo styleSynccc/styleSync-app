@@ -1,4 +1,5 @@
 import base64
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
@@ -13,6 +14,7 @@ from .generation_cost import select_generation_mode
 from .errors import ImageValidationError, PipelineError
 from .fashn_api import FashnApiTryOnEngine
 from .hijab import HijabAnalyzer, NullHijabAnalyzer
+from .hosted_uploads import create_hosted_twin, create_hosted_wardrobe_item
 from .pipeline import create_twin
 from .storage import (
     LocalResultStore,
@@ -71,11 +73,15 @@ def create_app(
     result_store: ResultStore | None = None,
     load_hijab_model: bool = False,
     inspo_engine=None,
+    hosted_demo: bool = False,
 ) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if hosted_demo:
+            yield
+            return
         if engine is None:
             from .engine import ModelEngine  # loads the models
 
@@ -147,6 +153,11 @@ def create_app(
         uid: str = Depends(current_uid),
     ):
         raw = await read_limited(file, settings.max_upload_bytes)
+        if hosted_demo:
+            result = await run_in_threadpool(
+                create_hosted_twin, raw, uid, store=request.app.state.store, settings=settings,
+            )
+            return result.to_response()
         # Heavy CPU work: keep it off the event loop.
         result = await run_in_threadpool(
             create_twin,
@@ -183,6 +194,12 @@ def create_app(
         uid: str = Depends(current_uid),
     ):
         raw = await read_limited(file, settings.max_upload_bytes)
+        if hosted_demo:
+            result = await run_in_threadpool(
+                create_hosted_wardrobe_item, raw, uid, category, style,
+                store=request.app.state.wardrobe_store, settings=settings,
+            )
+            return result.to_response()
         result = await run_in_threadpool(
             create_wardrobe_item,
             raw,
@@ -257,4 +274,4 @@ def create_app(
     return app
 
 
-app = create_app(load_hijab_model=True)
+app = create_app(load_hijab_model=True, hosted_demo=os.getenv("STYLESYNC_HOSTED_DEMO") == "1")

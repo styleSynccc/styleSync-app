@@ -168,7 +168,7 @@ def create_tryon(
     replace_masks = []
     try:
         for _, garment in ordered:
-            if garment.metadata["category"] == "Accessories":
+            if not getattr(tryon_engine, "requires_clothing_mask", True) or garment.metadata["category"] == "Accessories":
                 # Hosted placement locates accessories itself; a clothing mask
                 # would exclude faces, hands, and other valid locations.
                 replace_masks.append(np.zeros(person.shape[:2], np.uint8))
