@@ -28,16 +28,24 @@ def _parse(image):
                 options.intra_op_num_threads = 1
                 options.inter_op_num_threads = 1
                 options.enable_cpu_mem_arena = False
+                options.enable_mem_pattern = False
+                options.graph_optimization_level = onnxruntime.GraphOptimizationLevel.ORT_DISABLE_ALL
                 model = Path(__file__).resolve().parents[1] / "models" / "closet-parser.onnx"
                 _session = onnxruntime.InferenceSession(
                     str(model), sess_options=options, providers=["CPUExecutionProvider"],
                 )
-            rgb = cv2.resize(image, (512, 512), interpolation=cv2.INTER_LINEAR)[:, :, ::-1]
+            model_input = _session.get_inputs()[0]
+            input_height, input_width = model_input.shape[-2:]
+            if any(isinstance(size, int) and size > 256 for size in (input_height, input_width)):
+                raise GarmentExtractionError("The installed parser exceeds this server's image size limit.")
+            height = input_height if isinstance(input_height, int) else 256
+            width = input_width if isinstance(input_width, int) else 256
+            rgb = cv2.resize(image, (width, height), interpolation=cv2.INTER_LINEAR)[:, :, ::-1]
             pixels = rgb.astype(np.float32) / 255.0
             pixels -= np.array([0.485, 0.456, 0.406], dtype=np.float32)
             pixels /= np.array([0.229, 0.224, 0.225], dtype=np.float32)
             tensor = np.ascontiguousarray(pixels.transpose(2, 0, 1)[None])
-            logits = _session.run(None, {_session.get_inputs()[0].name: tensor})[0][0]
+            logits = _session.run(None, {model_input.name: tensor})[0][0]
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             raise GarmentExtractionError("Clothing extraction is temporarily unavailable.") from exc
     return np.argmax(logits, axis=0)
