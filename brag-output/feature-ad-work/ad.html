@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><style>*{margin:0}canvas{display:block}</style><canvas width="1920" height="1080"></canvas><script>
+const canvas=document.querySelector('canvas'), g=canvas.getContext('2d',{alpha:false});
+const library='../../apps/mobile_app/assets/images/';
+const files={a:'look-a.png',b:'look-b.png',aCut:'look-a-cut.png',bCut:'look-b-cut.png',shirt:'shirt.png',denim:'denim.png',sneaker:'sneaker.png',word:'lettering.png',mark:'mark.png',closet:library+'mycloset.png',twin:library+'vton choosing clothes (2).png',choose:library+'vton choosing clothes (3).png',mode:library+'vton choosing clothes (1).png',result:library+'vton done generate.png',mirror:library+'ai inspo mirror page with nothing.png',inspired:library+'ai inspo mirror wit clotes.png',gallery:library+'generated outfits.png',schedule:library+'selectingclothes for planner.png',planner:library+'outfitplanner.png'};
+const images={};
+window.ready=Promise.all(Object.entries(files).map(([key,src])=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[key]=image;resolve()};image.onerror=()=>reject(Error(src));image.src=src})));
+const ink='#172925',cream='#f8f4e9',lime='#e6fb78',rose='#f7c5cb',wine='#541d36',white='#ffffff',olive='#bcccaa';
+const boundaries=[0,6,12,21,29,38,45,54,62,70,78,85,90];
+const clamp=x=>Math.min(1,Math.max(0,x)), smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function fill(color,x=0,y=0,w=1920,h=1080){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function type(content,x,y,size,color=ink,style='bold',maxWidth=1800){
+ let face=style==='editorial'?'italic '+size+'px Georgia':style==='regular'?'400 '+size+'px "Segoe UI"':style==='mono'?'600 '+size+'px Consolas':'bold '+size+'px "Arial Narrow", Arial';
+ g.font=face;g.textBaseline='top';g.fillStyle=color;g.fillText(content,x,y,maxWidth);
+}
+function line(x,y,w,color){fill(color,x,y,w,2)}
+function tag(content,x,y,color){type(content,x,y,27,color,'mono')}
+function picture(key,x,y,w,h,bounds=null,cover=false){
+ const image=images[key], [sx,sy,sw,sh]=bounds||[0,0,image.width,image.height];
+ const ratio=(cover?Math.max:Math.min)(w/sw,h/sh),dw=sw*ratio,dh=sh*ratio;
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(image,sx,sy,sw,sh,x+(w-dw)/2,y+(h-dh)/2,dw,dh);g.restore();
+}
+function photo(key,x,y,w,h,phase=0){const im=images[key];const crop=key==='a'?[24,4,237,398]:[28,10,235,412];g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const z=1+.035*smooth(phase/6);g.translate(x+w/2,y+h/2);g.scale(z,z);picture(key,-w/2,-h/2,w,h,crop,true);g.restore()}
+function screen(key,x,y,w,h,angle=0){
+ let im=images[key];g.save();g.translate(x+w/2,y+h/2);g.rotate(angle);
+ let ratio=Math.min(w/im.width,h/(im.height-54)),sw=im.width*ratio,sh=(im.height-54)*ratio;
+ g.beginPath();g.roundRect(-sw/2-5,-sh/2-5,sw+10,sh+10,26);g.fillStyle=ink;g.fill();
+ g.beginPath();g.roundRect(-sw/2,-sh/2,sw,sh,21);g.clip();
+ g.drawImage(im,0,47,im.width,im.height-54,-sw/2,-sh/2,sw,sh);g.restore();
+}
+function panel(key,rect,x,y,w,h){g.save();g.beginPath();g.roundRect(x,y,w,h,18);g.clip();fill(white,x,y,w,h);picture(key,x,y,w,h,rect);g.restore()}
+function reveal(u,delay,fn){let p=smooth((u-delay)/.64);g.save();g.globalAlpha*=p;g.translate(0,(1-p)*23);fn();g.restore()}
+function angleCard(key,x,y,w,h,rotate,background,phase){g.save();g.translate(x+w/2,y+h/2);g.rotate(rotate+Math.sin(phase*.6)*.012);fill(background,-w/2,-h/2,w,h);picture(key,-w*.43,-h*.42,w*.86,h*.84);g.restore()}
+function badge(s,x,y,bg,fg){g.font='bold 25px Arial';let w=g.measureText(s).width+48;fill(bg,x,y,w,52);type(s,x+23,y+11,25,fg);return w}
+function header(s,dark=false){tag('StyleSync',82,54,dark?cream:ink);tag(s,1190,54,dark?cream:ink);line(82,101,1756,dark?'#688077':'#a2a89b')}
+function heading(lines,copy,u,dark=false){const col=dark?cream:ink;lines.forEach(([word,style],i)=>reveal(u,.04+i*.11,()=>type(word,82,232+i*115,106,col,style,900)));reveal(u,.25,()=>copy.forEach((s,i)=>type(s,88,650+i*55,39,col,'regular',890)))}
+function focusCrop(key,bounds,x,y,w,h,title,num){fill(white,x,y,w,h);picture(key,x+15,y+15,w-30,h-86,bounds);fill(ink,x,y+h-56,w,56);type(title,x+20,y+h-45,24,cream,'mono',w-39)}
+function smallRule(s,x,y,w,col){line(x,y,w,col);type(s,x,y+15,24,col,'mono',w)}
+function spread(i,u){
+ let dur=boundaries[i+1]-boundaries[i],v=u/dur;
+ if(i===0){
+ fill(ink);fill(lime,0,0,900,1080);
+ tag('StyleSync',78,62,ink);type('Which look',68,236,140,ink,'bold',796);type('are you',68,379,144,ink,'bold',782);type('wearing?',65,518,149,ink,'editorial',804);
+ smallRule('PICK A LOOK',82,918,700,ink);
+ for(const [j,key] of ['a','b'].entries()){let px=920+j*488;photo(key,px,87+34*j,470,832-30*j,u);let color=j?rose:lime;fill(color,px,852+4*j,470,73);type(j?'B   /   OXBLOOD':'A   /   DENIM',px+25,870+4*j,32,ink,'mono')}
+ }
+ if(i===1){fill(cream);header('THE DIGITAL WARDROBE');picture('word',80,214,842,225);type('Try the outfit',79,522,108,ink,'bold');type('on your twin.',75,640,112,ink,'editorial');tag('Build looks with clothes you own.',87,908,ink);
+ angleCard('denim',1000,192,402,625,-.11,olive,u);angleCard('shirt',1300,207,425,477,.085,rose,u+2);angleCard('sneaker',1360,681,352,210,-.05,lime,u+1)}
+ if(i===2){fill(cream);header('MY CLOSET');heading([['Start with','bold'],['your clothes.','editorial']],['Take a photo or choose one from your','gallery to add a piece to My Closet.'],u);let yy=Math.sin(u*.42)*9;
+ screen('closet',1010,151+yy,381,815,-.025);let part=smooth((u-4)/.75);focusCrop('closet',[16,270,390,244],1427,253-20*part,410,316,'TOPS','01');angleCard('sneaker',1466,628-18*part,323,198,.055,olive,u);tag('SHOES',1451,860,ink);smallRule('Tops  /  Pants  /  Skirts  /  Shoes  /  Accessories',84,906,877,ink)}
+ if(i===3){fill(ink);header('DIGITAL TWIN',true);heading([['Meet your','bold'],['digital twin.','editorial']],['Add a clear full-body photo.','Choose your twin in Virtual Try-On.'],u,true);
+ screen('twin',1082,146,387,839,-.025);reveal(u,.35,()=>{focusCrop('result',[25,780,163,232],1480,310,313,418,'DIGITAL TWIN','01')});smallRule('Full-body photo   →   Digital twin',85,908,845,lime)}
+ if(i===4){fill(rose);header('VIRTUAL TRY-ON');heading([['Build it','bold'],['piece by piece.','editorial']],['Pick a top and bottoms. Add shoes','and accessories to finish the look.'],u);
+ screen('choose',1020,149,390,851,-.025);screen('mode',1440,190,365,788,.025);
+ let step=Math.min(2,Math.floor(u/2.9));
+ const point=[[1220,310],[1220,531],[1708,444]][step], pulse=smooth((u%2.9)/1.4);
+ if(pulse<1){g.save();g.globalAlpha=.8*(1-pulse);g.beginPath();g.arc(point[0],point[1],14+48*pulse,0,Math.PI*2);g.strokeStyle=wine;g.lineWidth=6;g.stroke();g.restore()}
+ badge(['CHOOSE A TOP','ADD BOTTOMS','FINISH WITH ACCESSORIES'][step],90,884,wine,white)}
+ if(i===5){fill(cream);header('VIRTUAL TRY-ON');heading([['See how it','bold'],['comes together.','editorial']],['Choose Fast, Balanced or Quality,','then generate the look on your twin.'],u);
+ photo('a',1035,161,452,726,u);focusCrop('mode',[18,752,430,256],1432,505,400,326,'TRY-ON MODES','03');smallRule('Virtual Try-On   /   StyleSync',84,906,845,ink)}
+ if(i===6){fill(wine);tag('StyleSync',82,54,cream);tag('AI INSPO MIRROR',1190,54,cream);line(82,101,1756,'#b98192');type('Saved an',80,213,132,cream);type('outfit photo?',78,354,126,rose,'editorial',920);reveal(u,.35,()=>{type('Upload a photo of a look you love.',87,621,42,cream,'regular');type('Pick your twin in AI Inspo Mirror.',87,685,42,cream,'regular')});smallRule('INSPIRATION PHOTO   →   YOUR TWIN',85,906,847,rose);
+ screen('mirror',1083,147,417,846,-.023);let p=smooth((u-2.3)/1);g.save();g.translate(0,(1-p)*38);focusCrop('mirror',[20,349,434,415],1450,338,360,358,'UPLOAD PHOTO','01');g.restore()}
+ if(i===7){fill(rose);header('AI INSPO MIRROR');fill('#efebe1',90,145,710,806);picture('inspired',90,145,710,806,[36,197,415,546],false);fill(wine,90,892,710,59);type('INSPO MIRROR   /   GENERATED LOOK',111,908,23,cream,'mono');type('Now see it',893,222,124,ink,'bold',920);type('on your twin.',891,356,119,wine,'editorial',945);type('Preview the inspired look, give it a name,',899,576,39,ink,'regular',925);type('and save it to My Outfits.',899,638,39,ink,'regular');reveal(u,.5,()=>panel('inspired',[22,765,437,187],915,758,730,224))}
+ if(i===8){fill(cream);header('MY OUTFITS');heading([['That one’s','bold'],['a keeper.','editorial']],['Revisit the looks you saved. Filter by','Virtual Try-On or AI Inspo Mirror.'],u);
+ screen('gallery',1040,149,389,844,-.027);focusCrop('gallery',[15,140,450,75],1430,218,410,157,'FILTER LOOKS','01');focusCrop('gallery',[20,230,214,240],1470,428,328,377,'SAVED LOOK','02');smallRule('Save Outfit   →   My Outfits',84,908,843,ink)}
+ if(i===9){fill(olive);header('OUTFIT PLANNER');heading([['What’s on','bold'],['tomorrow?','editorial']],['Pick a date and time, then choose','the pieces you want to wear.'],u);
+ screen('schedule',1030,145,401,854,-.022);focusCrop('schedule',[18,394,437,434],1440,320,382,420,'PICK YOUR PIECES','01');smallRule('Date   /   Time   /   Outfit',86,905,850,ink)}
+ if(i===10){fill(ink);header('OUTFIT REMINDERS',true);type('Outfit picked.',82,213,119,cream,'bold',986);type('Reminder set.',77,352,116,lime,'editorial',935);type('Find your plan under Upcoming Outfits.',87,574,42,cream,'regular',905);type('Get a reminder when it’s time.',87,641,42,cream,'regular');smallRule('Outfit Planner   /   Upcoming Outfits',85,907,874,lime);
+ focusCrop('planner',[19,143,438,322],1083,247,725,511,'UPCOMING OUTFITS','02')}
+ if(i===11){fill(lime);tag('StyleSync',80,57,ink);line(80,105,1757,ink);picture('word',83,243,970,234);type('What will you',83,560,105,ink);type('wear tomorrow?',78,673,104,ink,'editorial');type('Start with a photo in My Closet.',85,919,35,ink,'regular');photo('a',1122,164,333,738,u);photo('b',1480,164,333,738,u);smallRule('A   /   DENIM',1121,930,330,ink);smallRule('B   /   OXBLOOD',1481,930,330,ink)}
+}
+function scene(i,u){
+ const duration=boundaries[i+1]-boundaries[i];
+ const zoom=1+.021*smooth(u/duration);
+ g.save();g.translate(960,540);g.scale(zoom,zoom);g.translate(-960,-540);
+ spread(i,u);g.restore();
+}
+window.draw=function(t){
+ let i=boundaries.findIndex((start,index)=>index<boundaries.length-1&&t>=start&&t<boundaries[index+1]);if(i<0)i=11;
+ let u=t-boundaries[i];g.save();scene(i,u);g.restore();
+ // A travelling diagonal edge reveals the next spread; both images remain legible.
+ let remaining=boundaries[i+1]-t;
+ if(i<11&&remaining<.78){let p=smooth(1-remaining/.78);let edge=-270+2460*p;g.save();g.beginPath();g.moveTo(-400,0);g.lineTo(edge,0);g.lineTo(edge-170,1080);g.lineTo(-400,1080);g.clip();scene(i+1,0);g.restore();g.save();g.fillStyle=i%2?lime:rose;g.beginPath();g.moveTo(edge,0);g.lineTo(edge+12,0);g.lineTo(edge-158,1080);g.lineTo(edge-170,1080);g.fill();g.restore()}
+};
+</script>
