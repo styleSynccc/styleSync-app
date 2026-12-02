@@ -73,7 +73,7 @@ class AiService {
   }
 
   Future<Map<String, dynamic>> _send(
-    http.MultipartRequest request, {
+    http.BaseRequest request, {
     Duration timeout = _requestTimeout,
   }) async {
     try {
@@ -233,6 +233,14 @@ class AiService {
   Future<List<dynamic>> listTwins() async {
     final body = await _get('/v1/twins');
     return body['twins'] as List<dynamic>;
+  }
+
+  Future<void> deleteTwin(String id) async {
+    final request = http.Request(
+      'DELETE',
+      Uri.parse('$baseUrl/v1/twins/${Uri.encodeComponent(id)}'),
+    )..headers.addAll(await _authHeader());
+    await _send(request);
   }
 
   /// POST /v1/wardrobe - a garment/hijab photo -> a saved wardrobe item.

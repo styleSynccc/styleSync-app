@@ -5,16 +5,64 @@ import 'package:mobile_app/services/ai_service.dart';
 
 class _TwinsApi extends AiService {
   bool unavailable = false;
+  List<String> ids = [];
+  final deleted = <String>[];
+
   @override
   Future<List<dynamic>> listTwins() async {
     if (unavailable) {
       throw AiServiceException('NETWORK_ERROR', 'API is unavailable.');
     }
-    return [];
+    return [
+      for (final id in ids)
+        {
+          'twinId': id,
+          'personImageB64':
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwC'
+              'AAAAC0lEQVR42mP8/x8AAwMCAO+aF8sAAAAASUVORK5CYII=',
+        },
+    ];
+  }
+
+  @override
+  Future<void> deleteTwin(String id) async {
+    deleted.add(id);
   }
 }
 
 void main() {
+  testWidgets('long press confirms deletion and protects the remaining twin', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final api = _TwinsApi()..ids = ['first', 'second'];
+    await tester.pumpWidget(
+      MaterialApp(home: InspoMirrorScreen(aiService: api)),
+    );
+    await tester.pumpAndSettle();
+    final selected = find.text('Selected twin');
+    await tester.ensureVisible(selected);
+    await tester.longPress(selected);
+    await tester.pumpAndSettle();
+    expect(api.deleted, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.deleted, isEmpty);
+
+    await tester.longPress(selected);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(api.deleted, ['first']);
+    expect(selected, findsOneWidget);
+
+    await tester.longPress(selected);
+    await tester.pumpAndSettle();
+    expect(find.text('You only have one twin.'), findsOneWidget);
+    expect(api.deleted, ['first']);
+  });
+
   testWidgets(
     'empty twin list explains setup and cannot submit a paid request',
     (tester) async {

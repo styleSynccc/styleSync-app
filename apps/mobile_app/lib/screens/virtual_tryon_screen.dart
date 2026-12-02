@@ -11,6 +11,7 @@ import '../services/liked_outfits_service.dart';
 import '../widgets/generation_progress.dart';
 import '../widgets/generation_confirmation.dart';
 import '../widgets/generation_mode_selector.dart';
+import '../widgets/twin_deletion.dart';
 import '../config/generation_config.dart';
 import '../models/outfit_draft.dart';
 import 'edit_profile_screen.dart';
@@ -52,6 +53,7 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
   String? _error;
   bool _loading = true;
   bool _generating = false;
+  bool _deletingTwin = false;
   bool _confirmingGeneration = false;
   GenerationMode _generationMode = GenerationMode.quality;
   int _refreshCount = 0;
@@ -91,7 +93,7 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
   }
 
   Future<void> _loadChoices({bool newOutfit = false}) async {
-    if (_result?.saving == true || _generating) return;
+    if (_result?.saving == true || _generating || _deletingTwin) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -193,6 +195,7 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
     if (twinId == null ||
         garmentIds.isEmpty ||
         _generating ||
+        _deletingTwin ||
         _result?.saving == true ||
         _confirmingGeneration) {
       return;
@@ -571,6 +574,9 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
             label: choice.label,
             child: InkWell(
               onTap: () => onSelected(choice.id),
+              onLongPress: _generating || _deletingTwin
+                  ? null
+                  : () => _deleteTwin(choice.id),
               borderRadius: BorderRadius.circular(16),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
@@ -613,6 +619,26 @@ class _VirtualTryOnScreenState extends State<VirtualTryOnScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _deleteTwin(String id) async {
+    setState(() => _deletingTwin = true);
+    try {
+      final deleted = await confirmAndDeleteTwin(
+        context,
+        twinCount: _twins.length,
+        delete: () => _aiService.deleteTwin(id),
+      );
+      if (!mounted || !deleted) return;
+      setState(() {
+        _twins = _twins.where((twin) => twin.id != id).toList();
+        if (_selectedTwinId == id) {
+          _selectedTwinId = _twins.firstOrNull?.id;
+        }
+      });
+    } finally {
+      if (mounted) setState(() => _deletingTwin = false);
+    }
   }
 
   void _toggleAccessory(String? id) {

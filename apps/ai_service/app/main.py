@@ -185,6 +185,11 @@ def create_app(
             ],
         }
 
+    @app.delete("/v1/twins/{twin_id}")
+    def delete_twin(twin_id: str, request: Request, uid: str = Depends(current_uid)):
+        request.app.state.store.delete(uid, twin_id)
+        return {"success": True}
+
     @app.post("/v1/wardrobe", status_code=201)
     async def post_wardrobe_item(
         request: Request,

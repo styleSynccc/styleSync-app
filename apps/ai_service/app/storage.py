@@ -1,10 +1,12 @@
 import json
 import re
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from threading import RLock
 from typing import Protocol
 
-from .errors import TwinNotFoundError, WardrobeItemNotFoundError
+from .errors import LastTwinError, TwinNotFoundError, WardrobeItemNotFoundError
 
 _SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 
@@ -53,12 +55,17 @@ class TwinStore(Protocol):
         """This user's twins, newest first."""
         ...
 
+    def delete(self, uid: str, twin_id: str) -> None:
+        """Delete a twin only if at least one other twin remains."""
+        ...
+
 
 class LocalTwinStore:
     """Writes to disk. Swap for a Firebase Storage + Firestore store later."""
 
     def __init__(self, root: Path):
         self._root = Path(root)
+        self._lock = RLock()
 
     def save(self, uid, twin_id, *, original, original_ext, processed_jpg,
              landmarks, hijab_mask_png, metadata) -> dict[str, str]:
@@ -87,10 +94,13 @@ class LocalTwinStore:
         for value in (uid, twin_id):
             if not _SAFE_ID.fullmatch(value):
                 raise ValueError(f"unsafe path component: {value!r}")
-        folder = self._root / "twins" / uid / twin_id
+        with self._lock:
+            return self._load(self._root / "twins" / uid / twin_id)
+
+    def _load(self, folder: Path) -> StoredTwin:
         meta_path = folder / "metadata.json"
         if not meta_path.exists():
-            raise TwinNotFoundError(f"No twin {twin_id!r} for this user.")
+            raise TwinNotFoundError(f"No twin {folder.name!r} for this user.")
         mask_path = folder / "hijab_mask.png"
         return StoredTwin(
             metadata=json.loads(meta_path.read_text()),
@@ -103,11 +113,26 @@ class LocalTwinStore:
         if not _SAFE_ID.fullmatch(uid):
             raise ValueError(f"unsafe path component: {uid!r}")
         folder = self._root / "twins" / uid
-        if not folder.exists():
-            return []
-        twins = [self.load(uid, p.name) for p in folder.iterdir() if (p / "metadata.json").exists()]
+        with self._lock:
+            if not folder.exists():
+                return []
+            twins = [self.load(uid, p.name) for p in folder.iterdir() if (p / "metadata.json").exists()]
         twins.sort(key=lambda t: t.metadata.get("createdAt", ""), reverse=True)
         return twins
+
+    def delete(self, uid: str, twin_id: str) -> None:
+        if not all(_SAFE_ID.fullmatch(value) for value in (uid, twin_id)):
+            raise TwinNotFoundError("Twin not found.")
+        folder = self._root / "twins" / uid / twin_id
+        with self._lock:
+            if not (folder / "metadata.json").is_file():
+                raise TwinNotFoundError("Twin not found.")
+            if not any(
+                twin != folder and (twin / "metadata.json").is_file()
+                for twin in folder.parent.iterdir()
+            ):
+                raise LastTwinError("You only have one twin.")
+            shutil.rmtree(folder)
 
 
 class WardrobeStore(Protocol):

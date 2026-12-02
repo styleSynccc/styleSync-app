@@ -9,6 +9,7 @@ import '../services/liked_outfits_service.dart';
 import '../widgets/generation_progress.dart';
 import '../widgets/generation_confirmation.dart';
 import '../widgets/generation_mode_selector.dart';
+import '../widgets/twin_deletion.dart';
 import '../config/generation_config.dart';
 import 'edit_profile_screen.dart';
 
@@ -35,7 +36,8 @@ class _InspoMirrorScreenState extends State<InspoMirrorScreen> {
       _generating = false,
       _saving = false,
       _saved = false;
-  bool get _busy => _generating || _saving || _picking;
+  bool _deletingTwin = false;
+  bool get _busy => _generating || _saving || _picking || _deletingTwin;
   bool _confirmingGeneration = false;
   GenerationMode _generationMode = GenerationMode.quality;
 
@@ -83,6 +85,24 @@ class _InspoMirrorScreenState extends State<InspoMirrorScreen> {
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _deleteTwin(String id) async {
+    setState(() => _deletingTwin = true);
+    try {
+      final deleted = await confirmAndDeleteTwin(
+        context,
+        twinCount: _twins.length,
+        delete: () => _api.deleteTwin(id),
+      );
+      if (!mounted || !deleted) return;
+      setState(() {
+        _twins = _twins.where((twin) => twin.id != id).toList();
+        if (_twinId == id) _twinId = _twins.firstOrNull?.id;
+      });
+    } finally {
+      if (mounted) setState(() => _deletingTwin = false);
     }
   }
 
@@ -355,6 +375,7 @@ class _InspoMirrorScreenState extends State<InspoMirrorScreen> {
                         onTap: _busy
                             ? null
                             : () => setState(() => _twinId = twin.id),
+                        onLongPress: _busy ? null : () => _deleteTwin(twin.id),
                         child: Container(
                           width: 125,
                           padding: const EdgeInsets.all(6),

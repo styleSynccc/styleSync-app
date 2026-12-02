@@ -58,6 +58,11 @@ class TwinNotFoundError(PipelineError):
     code = "TWIN_NOT_FOUND"
 
 
+class LastTwinError(PipelineError):
+    status_code = 409
+    code = "LAST_TWIN"
+
+
 class WardrobeItemNotFoundError(PipelineError):
     status_code = 404
     code = "WARDROBE_ITEM_NOT_FOUND"
