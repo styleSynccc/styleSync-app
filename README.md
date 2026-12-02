@@ -1,5 +1,7 @@
 # styleSync-app
 
+bash /workspace/stylesync-upload/start-demo.sh
+
 StyleSync is AI-powered fashion mobile application
 
 echo "# StyleSync Mobile Application

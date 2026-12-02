@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,initial-scale=1">
+<title>StyleSync — Concept Film</title>
+<style>
+@font-face{font-family:Roboto;src:url(assets/roboto-regular.ttf);font-weight:400}
+@font-face{font-family:Roboto;src:url(assets/roboto-medium.ttf);font-weight:500 600}
+@font-face{font-family:Roboto;src:url(assets/roboto-bold.ttf);font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f6f7f9;color:#17191d;font:400 25px Roboto,sans-serif}
+#studio{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 23%,#fff 7%,#fafbfc 58%,#edf0f5 100%)}
+#light,#sweep{position:absolute;pointer-events:none}
+#light{inset:-240px;background:radial-gradient(ellipse at 31% 72%,#ff5c5c24,transparent 29%),radial-gradient(ellipse at 67% 60%,#5688ff2e,transparent 38%)}
+#sweep{inset:-220px;width:960px;background:linear-gradient(115deg,transparent 18%,#f3595e20 39%,#c5a4fa4a 51%,#649aff33 64%,transparent 83%);mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+#logoIntro,#finalCopy,#hook,#headlines article{position:absolute}
+#logoIntro{inset:0;display:grid;place-items:center}
+.brand{position:relative;width:100%;height:100%}
+.brand img{position:absolute;object-fit:contain}
+.brand .mark{width:560px;height:560px;left:50%;top:50%;transform:translate(-50%,-68%)}
+.brand .word{width:414px;left:50%;top:50%;transform:translate(-50%,53%)}
+#hook{left:190px;top:310px;width:1480px}
+.mask{position:relative;overflow:hidden}
+#hook .mask{height:162px}
+#hook .line{position:relative;font-size:152px;font-weight:600;letter-spacing:-8px;line-height:1.03}
+#hook .line.alt{color:#383848}
+#inkLight{position:absolute;left:-210px;top:41px;width:880px;height:110px;pointer-events:none;background:linear-gradient(90deg,transparent,#ff6b5e39,#8978e73d,#2c6cf62c,transparent);border-radius:94px;filter:blur(19px)}
+#headlines article{left:173px;top:308px;width:835px}
+.kicker{display:block;font-size:25px;font-weight:600;letter-spacing:.015em;color:#515769;margin:0 0 21px;line-height:1.35}
+h1,h2,p,figure{margin:0}
+#headlines h2{font-weight:600;font-size:113px;letter-spacing:-5.5px;line-height:1.05;padding-bottom:8px}
+#headlines p{font-size:32px;line-height:1.32;color:#525966;max-width:620px;margin-top:24px}
+#headlines [data-head="4"]{width:690px}
+#finalCopy{width:740px;height:654px;left:151px;top:185px;text-align:center}
+#finalCopy .brand{height:500px}
+#finalCopy .mark{width:495px;height:495px}
+#finalCopy .word{width:386px}
+#finalCopy p{font-size:47px;font-weight:600;letter-spacing:-1.45px;margin-top:5px}
+#stage{position:absolute;inset:0;perspective:1900px;perspective-origin:50% 50%}
+#contact{position:absolute;left:0;top:0;width:540px;height:86px;border-radius:50%;background:radial-gradient(ellipse,#20283d40,transparent 67%);filter:blur(18px);pointer-events:none}
+#device{position:absolute;left:0;top:0;width:426px;height:828px;transform-style:preserve-3d;transform-origin:50% 50%}
+.phone-back,.edge,.face{position:absolute;inset:0;border-radius:52px}
+.phone-back{transform:translateZ(-24px);background:#23262b;border:3px solid #626772}
+.edge{transform:translateZ(-13px);background:linear-gradient(125deg,#020306 6%,#20242a 29%,#636773 49%,#101216 69%,#050609 100%);box-shadow:14px 19px 36px #171a242a}
+.face{transform:translateZ(6px);background:linear-gradient(145deg,#494d55 0%,#111216 18%,#030409 75%,#41454e);border:2px solid #555963;box-shadow:0 12px 30px #0b102623,inset 0 0 0 3px #0a0b0f}
+#display{position:absolute;inset:10px;border-radius:42px;background:#fff;overflow:hidden;isolation:isolate}
+.glass{position:absolute;inset:10px;border-radius:42px;pointer-events:none;box-shadow:inset 0 0 0 1px #fff5;background:linear-gradient(126deg,#fff3,transparent 17%,transparent 91%,#fff2)}
+#status{position:absolute;inset:0 0 auto;height:41px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600;background:#fff;z-index:7;color:#1b1c20}
+.sensor{position:absolute;left:50%;top:10px;width:63px;height:15px;background:#101115;border-radius:18px;transform:translateX(-50%)}
+.gesture{position:absolute;bottom:9px;left:50%;width:112px;height:4px;border-radius:3px;background:#14161c;transform:translateX(-50%);z-index:8}
+.screen{position:absolute;inset:41px 0 0;background:#fff;padding:0 20px 22px;overflow:hidden}
+.bar{margin:0 -20px 15px;padding:0 18px;height:47px;display:flex;align-items:center;gap:12px;background:#faf9fc;border-bottom:1px solid #edebf1;font-size:23px;font-weight:600;letter-spacing:-.45px}
+.back{width:24px;height:24px;flex:none}.back path,.outline path{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.uiLabel{font-size:20px;font-weight:600;line-height:1.15;margin:10px 0}
+.uiSub{font-size:15px;color:#63656b;line-height:1.38}
+.twinPic{position:relative;height:371px;background:linear-gradient(152deg,#f5f3f1,#eae7e5);border-radius:19px;overflow:hidden;display:grid;place-items:center}
+.twinPic img{position:absolute;inset:12px 0;height:calc(100% - 24px);width:100%;object-fit:contain}
+.portrait{position:relative;overflow:hidden;background:#efeee8;border-radius:19px}
+.portrait img{display:block;width:100%;height:100%;object-fit:contain}
+.control{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid #d5d5dd;border-radius:12px;height:44px;font-size:17px;color:#252629;background:#fff;font-weight:600;margin-top:10px}
+.control.primary{background:#15161a;color:white;border-color:#15161a}
+.control.purple{background:#694eac;color:#fff;border-color:#694eac}
+.miniRow{display:flex;gap:9px}
+.garment{border:1px solid #ebe9ee;border-radius:12px;background:#f7f7f9;width:calc((100% - 18px)/3);height:97px;padding:6px;text-align:center;position:relative;font-size:13px}
+.garment img{display:block;height:64px;width:100%;object-fit:contain}
+.garment.selected{outline:2px solid #18191e;background:#fff}
+.check{position:absolute;top:5px;right:5px;border-radius:50%;width:19px;height:19px;display:grid;place-items:center;background:#191a1f;color:white;font-size:12px}
+#uploadTile{height:191px;border:1px dashed #bdbbc5;background:#f8f7fa;border-radius:15px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden}
+#uploadTile img{position:absolute;inset:10px 22px;width:calc(100% - 44px);height:calc(100% - 20px);object-fit:contain}
+#uploadEmpty .outline,#inspo .outline{width:36px;height:36px;margin-bottom:6px}
+.smallTwin{display:flex;align-items:center;height:106px;gap:16px;border:1px solid #e6e4e8;border-radius:14px;padding:7px 12px;font-size:17px;font-weight:600;margin-bottom:14px}
+.smallTwin img{width:56px;height:87px;object-fit:contain;border-radius:9px;background:#edeae7}
+.compare{border-radius:19px;background:#efefe9;position:relative;height:464px;overflow:hidden}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.compare #beforeLook{background:#efefe9}
+.compare #afterLook{background:#f1f1ea}
+.mirrorUpload{margin-top:14px;height:251px;border:1px solid #f0b5c9;color:#803652;background:#fff0f5;border-radius:15px;display:grid;text-align:center;place-items:center}
+.mirrorUpload{position:relative;overflow:hidden}.mirrorUpload img{position:absolute;object-fit:contain;inset:0;width:100%;height:100%}
+.resultPortrait{height:462px}
+.pills{display:flex;gap:7px;margin:3px 0 16px}
+.pills span{padding:9px 10px;border:1px solid #ebe6ee;background:#faf8fc;border-radius:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pills .current{background:#17191d;color:white;border-color:#17191d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.tile{min-width:0;border-radius:13px;overflow:hidden}
+.tile .portrait{height:224px;border-radius:13px}
+.tile h3{font-size:16px;margin:8px 0 3px;font-weight:600}
+.tile p{font-size:12px;color:#64666b}
+#orbit{position:absolute;inset:0;pointer-events:none;perspective:1650px;perspective-origin:60% 52%}
+#orbit figure{position:absolute;left:0;top:0;width:182px;padding:8px;border-radius:21px;background:#fff;border:1px solid #edeef3;box-shadow:0 16px 32px #2432551b}
+#orbit figcaption{font-size:17px;font-weight:600;margin:9px 7px 5px}
+#orbit .portrait{height:190px;border-radius:13px;background:#eeeae8}
+#orbit .portrait img{object-fit:cover}
+#orbit [data-float^="save"] .portrait img{object-fit:contain}
+#tap{position:absolute;width:49px;height:49px;top:0;left:0;pointer-events:none;border:2px solid #5271dc;background:#839bff39;border-radius:50%;z-index:9}
+#toast{position:absolute;z-index:7;top:614px;left:85px;right:85px;min-height:40px;border-radius:20px;background:#22232a;color:#fff;font-size:15px;text-align:center;padding:11px}
+</style>
+<div id="studio">
+  <div id="light"></div><div id="sweep"></div>
+  <section id="logoIntro" aria-label="StyleSync"><div class="brand">
+    <img class="mark" src="assets/stylesync_logo_colors.png" alt="">
+    <img class="word" src="assets/stylesync_letterings.png" alt="StyleSync">
+  </div></section>
+  <section id="hook"><div class="mask"><div class="line">Your style.</div></div>
+    <div class="mask"><div id="inkLight"></div><div class="line alt">Reimagined.</div></div></section>
+  <div id="headlines">
+    <article data-head="2"><span class="kicker">View Virtual Twin</span><div class="mask"><h2>Meet your<br>virtual twin.</h2></div><p>Start with your photo. Then pick a piece to try.</p></article>
+    <article data-head="3"><span class="kicker">Virtual Try-On</span><div class="mask"><h2>See it<br>on you.</h2></div><p>Choose a piece from your closet and see the look on your twin.</p></article>
+    <article data-head="4"><span class="kicker">AI Inspo Mirror</span><div class="mask"><h2>Find your<br>next look.</h2></div><p>Bring an outfit photo and see the inspired look on your twin.</p></article>
+    <article data-head="5"><span class="kicker">Outfit Creator</span><div class="mask"><h2>Keep your<br>favourites.</h2></div><p>Save your try-ons and inspired looks in one place.</p></article>
+  </div>
+  <div id="finalCopy"><div class="brand">
+    <img class="mark" src="assets/stylesync_logo_colors.png" alt="">
+    <img class="word" src="assets/stylesync_letterings.png" alt="StyleSync">
+  </div><p>See it. Style it. Swag it.</p></div>
+  <div id="contact"></div>
+  <div id="stage"><div id="device"><div class="phone-back"></div><div class="edge"></div><div class="face">
+    <div id="display">
+      <div id="status"><span>10:24</span><span class="sensor"></span><span aria-label="Battery">▰</span></div>
+      <div id="views"></div><div id="tap"></div><div id="toast">Outfit saved</div><div class="gesture"></div>
+    </div><div class="glass"></div>
+  </div></div></div>
+  <div id="orbit"></div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const asset=n=>'assets/'+n+'.png';
+const img=(name,alt='')=>'<img src="'+asset(name)+'" alt="'+alt+'">';
+const back='<svg class="back" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5 7 12l7 7M7 12h13"/></svg>';
+const addPhoto='<svg class="outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11M4 5v14h16v-9M4 16l5-5 4 4 3-3 4 4M18 4v5m-2.5-2.5h5"/></svg>';
+const bar=name=>'<div class="bar">'+back+name+'</div>';
+const uiTwin=()=>'<div class="smallTwin">'+img('twin-original','StyleSync digital twin')+'Digital Twin</div>';
+const garment=(name,label,extra='')=>'<div class="garment" '+extra+'>'+img(name,label)+label+'</div>';
+const gallery=[
+ ['look-denim','Everyday denim','Virtual Try-On'],
+ ['look-oxblood','Oxblood layers','AI Inspo Mirror'],
+ ['look-layered','Tailored layers','AI Inspo Mirror'],
+ ['look-coat','Dark layers','AI Inspo Mirror'],
+];
+$('#views').innerHTML=[
+ '<section id="twin" class="screen">'+bar('Virtual Twin')+'<div class="twinPic">'+img('twin-original','The supplied digital twin in a light shirt and dark trousers')+'</div><div class="control">Rotate view</div><div class="control primary">Edit Twin</div></section>',
+ '<section id="choice" class="screen">'+bar('Virtual Try-On')+'<div class="uiLabel">1. Choose your digital twin</div>'+uiTwin()+'<div class="uiLabel">2. Choose a Top</div><div class="miniRow">'+garment('black-tee','Tops')+garment('shirt','Tops','id="pickShirt"')+garment('black-jacket','Tops')+'</div><div class="uiLabel">3. Choose Pants or a Skirt</div><div class="miniRow">'+garment('denim','Pants','class="garment"')+'</div></section>',
+ '<section id="upload" class="screen">'+bar('Virtual Try-On')+'<div class="uiLabel">Choose your digital twin</div>'+uiTwin()+'<div class="uiLabel">Choose a clothing photo</div><div id="uploadTile"><div id="uploadEmpty">'+addPhoto+'<div class="uiSub">Choose from gallery</div></div><img id="uploadShirt" src="'+asset('shirt')+'" alt="Selected shirt"></div><div id="generate" class="control primary">Generate Virtual Try-On</div></section>',
+ '<section id="tryon" class="screen">'+bar('Virtual Try-On')+'<div class="compare"><img id="beforeLook" src="'+asset('twin-original')+'" alt="The original twin"><img id="afterLook" src="'+asset('look-denim')+'" alt="Virtual Try-On result"></div><div class="control purple">Save Outfit</div></section>',
+ '<section id="inspo" class="screen">'+bar('AI Inspo Mirror')+'<div class="uiLabel">An outfit you love.<br>On your twin.</div><div class="uiSub">Choose a full outfit photo from your gallery.</div><div id="mirrorUpload" class="mirrorUpload"><div id="mirrorPrompt">'+addPhoto+'<div class="uiLabel">Upload inspiration photo</div><div class="uiSub">Choose from your gallery</div></div><img id="mirrorPhoto" src="'+asset('jacket-detail')+'" alt="Selected outfit inspiration"></div><div class="uiLabel">Choose your twin</div>'+uiTwin()+'</section>',
+ '<section id="inspired" class="screen">'+bar('AI Inspo Mirror')+'<div class="uiLabel">Your inspired look</div><div class="portrait resultPortrait">'+img('look-oxblood','Inspo Mirror generated look')+'</div><div id="saveOutfit" class="control primary">Save Outfit</div></section>',
+ '<section id="gallery" class="screen">'+bar('Outfit Creator')+'<div class="pills"><span class="current">All Outfits</span><span>VTON</span><span>AI Inspo Mirror</span></div><div class="grid">'+gallery.map(([image,title,source])=>'<div class="tile"><div class="portrait">'+img(image,title)+'</div><h3>'+title+'</h3><p>'+source+'</p></div>').join('')+'</div></section>',
+].join('');
+$('#pickShirt').insertAdjacentHTML('beforeend','<span class="check">✓</span>');
+const floatCards=[
+ ['in0','alt-detail','Tailoring'],['in1','jacket-detail','Oxblood layers'],['in2','black-jacket','Dark layers'],
+ ['save0','look-denim','Virtual Try-On'],['save1','look-oxblood','AI Inspo Mirror']
+];
+$('#orbit').innerHTML=floatCards.map(([id,image,label])=>'<figure data-float="'+id+'"><div class="portrait">'+img(image,label)+'</div><figcaption>'+label+'</figcaption></figure>').join('');
+const el={
+ light:$('#light'),sweep:$('#sweep'),intro:$('#logoIntro'),introBrand:$('#logoIntro .brand'),hook:$('#hook'),lines:$$('#hook .line'),ink:$('#inkLight'),
+ head:$$('#headlines article'),end:$('#finalCopy'),phone:$('#device'),shadow:$('#contact'),screens:$$('.screen'),
+ shirt:$('#pickShirt'),check:$('#pickShirt .check'),upload:$('#uploadShirt'),empty:$('#uploadEmpty'),
+ before:$('#beforeLook'),after:$('#afterLook'),tap:$('#tap'),toast:$('#toast'),tiles:$$('.tile'),cards:$$('#orbit figure')
+};
+const clamp=(x)=>Math.max(0,Math.min(1,x));
+function expo(p){
+ p=clamp(p);
+ if(p===0||p===1)return p;
+ return p<.5?2**(20*p-10)/2:1-2**(10-20*p)/2;
+}
+const mix=(a,b,p)=>a+(b-a)*p;
+const at=(t,a,b)=>expo((t-a)/(b-a));
+const band=(t,a,b,c,d)=>at(t,a,b)*(1-at(t,c,d));
+function show(node,opacity){
+ node.style.opacity=opacity;
+ node.style.visibility=opacity<.002?'hidden':'visible';
+}
+function move(node,x,y,scale=1){
+ node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')';
+}
+function frames(t,keys){
+ for(let i=1;i<keys.length;i++){
+  if(t<=keys[i][0]){
+   const a=keys[i-1],b=keys[i],p=at(t,a[0],b[0]);
+   return a.slice(1).map((v,n)=>mix(v,b[n+1],p));
+  }
+ }
+ return keys.at(-1).slice(1);
+}
+const camera=[
+ [9,1990,520,1.13,-29,8,-8],[12,1605,620,1.10,-19,7,-5],[16.9,1281,528,.97,-4,2,-2],
+ [22.5,1284,527,1.05,-1,0,0],[29,1283,528,1.06,0,0,0],
+ [33.4,1270,530,1.10,0,0,0],[46,1280,530,1.07,-1,0,0],
+ [51.7,1318,527,.98,-4,0,-2],[62,1304,527,1.03,-1,0,0],
+ [70,1242,530,.98,-4,1,-1],[76,1215,534,1.02,-6,2,-2],
+ [80.8,1186,525,.97,-9,2,-3],[86,1297,530,1.00,-8,2,-2]
+];
+const screenKeys=[['twin',0,0,21.8,23.3],['choice',21.8,23.3,29.8,31.4],['upload',29.8,31.4,40,41.8],['tryon',40,41.8,46.6,48.2],['inspo',46.6,48.2,58.1,60.8],['inspired',58.1,60.8,69.1,70.8],['gallery',69.1,70.8,91,92]];
+const taps=[[24.8,193,328],[38.9,203,455],[55.5,193,247],[67.3,196,613]];
+window.renderFrame=function(time){
+ const t=Math.max(0,Math.min(86,time));
+ const light=frames(t,[[0,-660,380,1.18,.52],[4,15,65,1.05,.69],[12,290,-115,.89,.39],[29,225,30,1.02,.46],
+   [47,70,20,1,.42],[53,150,30,1.06,.83],[65,250,54,1,.49],[81,166,-10,1.08,.52],[86,15,27,1.03,.76]]);
+ move(el.light,light[0],light[1],light[2]);show(el.light,light[3]);
+ const wipe=band(t,46.4,47.35,48.65,50.3);
+ const open=band(t,0,1.3,3.5,5.15);
+ move(el.sweep,open>0?mix(-970,685,at(t,0,4.8)):mix(-950,2010,at(t,46.45,50.3)),
+   open>0?448:116,1.45);show(el.sweep,Math.max(open*.78,wipe*.9));
+ const logoIn=at(t,0,2.8);
+ show(el.intro,logoIn*(1-at(t,4.22,5.13)));move(el.introBrand,0,mix(23,0,logoIn),mix(.88,1,logoIn));
+ const hookOut=at(t,10.25,12.1);
+ show(el.hook,1-hookOut);move(el.hook,-110*hookOut,0);
+ el.lines.forEach((line,i)=>move(line,0,mix(169,0,at(t,4.88+i*.63,6.63+i*.68))));
+ move(el.ink,mix(-235,620,at(t,6.55,9.85)),0);
+ show(el.ink,band(t,6.5,7.55,9,10.1)*.78);
+ const ranges=[[11.9,14.4,28.8,30.0],[29.9,32.2,45.9,47.08],[46.9,49.4,64,65.14],[65.02,67.3,80.25,81.1]];
+ el.head.forEach((a,i)=>{
+  const [start,settled,exit,end]=ranges[i],p=at(t,start,settled);
+  show(a,band(t,start,settled,exit,end));move(a,-25*at(t,exit,end),28*(1-p));
+  move(a.querySelector('h2'),0,112*(1-p));
+ });
+ let [x,y,s,ry,rx,rz]=frames(t,camera);
+ show(el.phone,at(t,9.05,10.9));show(el.shadow,.83*at(t,10.5,16.6));
+ el.phone.style.transform='translate3d('+(x-213)+'px,'+(y-414)+'px,0) scale('+s+') rotateY('+ry+'deg) rotateX('+rx+'deg) rotateZ('+rz+'deg)';
+ move(el.shadow,x-269,y+380*s,s);
+ const active=screenKeys.filter(k=>t>=k[1]).at(-1)||screenKeys[0];
+ el.screens.forEach((screen,i)=>{
+  const k=screenKeys[i];
+  const opacity=screen.id===active[0]?1:(t>=k[1]&&t<k[4]?1-at(t,k[3],k[4]):0);
+  const progress=at(t,k[1],k[2]);show(screen,opacity);
+  screen.style.clipPath=i===0?'none':'inset(0 0 '+(100*(1-progress))+'% 0 round 12px)';
+  // Keep the previous view visible under the incoming reveal.
+  screen.style.zIndex=i;
+ });
+ const pick=t>=24.9;
+ el.shirt.classList.toggle('selected',pick);show(el.check,pick?1:0);
+ const uploaded=at(t,35.2,38.15);
+ show(el.upload,uploaded);show(el.empty,1-uploaded);move(el.upload,0,67*(1-uploaded),mix(.76,1,uploaded));
+ const result=at(t,41.15,43.85);
+ el.after.style.clipPath='inset(0 '+(100*(1-result))+'% 0 0)';
+ show(el.before,result>=1?0:1);
+ const inspiration=at(t,57.98,58.92); show($("#mirrorPhoto"),inspiration); show($("#mirrorPrompt"),1-inspiration); move($("#mirrorPhoto"),0,14*(1-inspiration)); let tapOpacity=0; move(el.tap,0,0,.58);
+ taps.forEach(([start,tx,ty])=>{
+  if(t>=start&&t<start+1.28){
+   let p=at(t,start,start+1.28);
+   tapOpacity=.83*Math.sin(Math.PI*p);
+   move(el.tap,tx-24.5,ty-24.5,mix(.58,1.43,p));
+  }
+ });
+ show(el.tap,tapOpacity);
+ show(el.toast,band(t,67.4,67.95,68.63,69.46));
+ el.tiles.forEach((tile,i)=>{const p=at(t,70.0+i*.48,72.4+i*.48);show(tile,p);move(tile,0,20*(1-p))});
+ el.cards.forEach((card,i)=>{
+  let ox,oy,z,angle,p;
+  if(i<3){
+   const inStart=51.3+i*.63,selected=at(t,56.3,58.5);
+   p=band(t,inStart,inStart+1.8,i===1?58.4:56.4,i===1?59.65:57.95);
+   ox=715+174*i+65*(1-at(t,inStart,inStart+1.8));
+   oy=748+17*Math.abs(i-1)+42*(1-at(t,inStart,inStart+1.8));angle=-9+i*8;
+   z=12+i*17;
+   if(i===1){ox=mix(ox,1226,selected);oy=mix(oy,398,selected);angle=mix(angle,0,selected);z=mix(z,93,selected)}
+  }else{
+   let j=i-3;
+   p=band(t,74.75+j*.66,76.85+j*.66,79.6+j*.15,81.23);
+   ox=1463+j*133;oy=351+j*213+42*(1-p);angle=8-j*12;z=18+j*39;
+  }
+  show(card,p);
+  card.style.transform='translate3d('+ox+'px,'+oy+'px,'+z+'px) rotateY('+angle+'deg) rotateZ('+(angle*.16)+'deg)';
+ });
+ const final=at(t,81.15,86);
+ show(el.end,final);move(el.end,-17*(1-final),22*(1-final),mix(.94,1,final));
+};
+window.assetsReady=Promise.all([
+ ...$$('img').map(async image=>{await image.decode();if(!image.naturalWidth)throw Error('Missing asset: '+image.src)}),
+ ...[400,500,700].map(weight=>document.fonts.load(weight+' 30px Roboto'))
+]).then(()=>document.fonts.ready).then(()=>window.renderFrame(0));
+</script>
+</html>
